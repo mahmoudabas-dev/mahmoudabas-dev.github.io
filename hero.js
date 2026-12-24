@@ -1,61 +1,73 @@
-/* TED WEB — hero reveal + continuous motion, language switch, page behaviours */
+/* ============================================================
+   TED WEB — scene, parallax, reveals, language, certifications
+   English is the default; Arabic is the secondary language.
+   ============================================================ */
 (() => {
-  const html = document.documentElement;
+  'use strict';
+
+  /* ───────────── certifications data hook ─────────────
+     Add a real certificate here and the section appears on the
+     live page with no other change. Leave it empty and the whole
+     section stays hidden.
+     Example:
+       { title: 'Meta Front-End Developer', issuer: 'Coursera', year: '2026',
+         url: 'https://coursera.org/verify/XXXX' },
+  */
+  const CERTIFICATIONS = [];
+
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ───────── language ───────── */
-  const btn = document.getElementById('lang');
-  const metaDesc = document.querySelector('meta[name="description"]');
-  const copy = {
-    ar: {
-      title: 'محمود أحمد — TED WEB · تطوير مواقع',
-      desc: 'مطوّر مواقع من مصر. أبني مواقع عربية وإنجليزية سريعة وواضحة للمحلات والشركات الصغيرة في السعودية.',
-      wa: 'https://wa.me/201061878488?text=' + encodeURIComponent('السلام عليكم، شفت موقعك وعايز أتكلم معاك عن موقع لشغلي.')
-    },
+  /* ───────────── language ───────────── */
+  const COPY = {
     en: {
-      title: 'Mahmoud Ahmed — TED WEB · Web developer',
-      desc: 'Web developer based in Egypt. I build fast, clear websites in Arabic and English for shops and small businesses in Saudi Arabia.',
-      wa: 'https://wa.me/201061878488?text=' + encodeURIComponent('Hi Mahmoud, I saw your site and I would like to talk about a website for my business.')
+      lang: 'en', dir: 'ltr', toggle: 'عربي',
+      title: 'Mahmoud Ahmed — Web Developer · TED WEB',
+      desc: 'Mahmoud Ahmed (TED WEB) — web developer in Egypt. I build fast, clean websites for shops and small businesses, in Arabic and English.'
+    },
+    ar: {
+      lang: 'ar', dir: 'rtl', toggle: 'EN',
+      title: 'محمود أحمد — TED WEB · مطوّر مواقع',
+      desc: 'محمود أحمد (TED WEB) — مطوّر مواقع من مصر. ببني مواقع سريعة ونضيفة للمحلات والشركات الصغيرة، بالعربي والإنجليزي.'
     }
   };
 
-  function applyLang(lang, save) {
-    html.setAttribute('lang', lang);
-    html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    if (btn) btn.textContent = lang === 'ar' ? 'EN' : 'عربي';
-    document.title = copy[lang].title;
-    if (metaDesc) metaDesc.setAttribute('content', copy[lang].desc);
-    const wa = document.getElementById('ch-wa');
-    if (wa) wa.href = copy[lang].wa;
-    if (save) { try { localStorage.setItem('tedweb:lang', lang); } catch (e) {} }
+  const root = document.documentElement;
+  const langBtn = document.getElementById('lang');
+  const descTag = document.querySelector('meta[name="description"]');
+
+  function applyLang(code, persist) {
+    const c = COPY[code] || COPY.en;
+    root.setAttribute('lang', c.lang);
+    root.setAttribute('dir', c.dir);
+    document.title = c.title;
+    if (descTag) descTag.setAttribute('content', c.desc);
+    if (langBtn) langBtn.textContent = c.toggle;
+    if (persist) { try { localStorage.setItem('tedweb:lang', c.lang); } catch (e) {} }
   }
 
-  let initial = 'ar';
-  try {
-    const q = new URLSearchParams(location.search).get('lang');
-    const saved = localStorage.getItem('tedweb:lang');
-    if (q === 'en' || q === 'ar') initial = q;
-    else if (saved === 'en' || saved === 'ar') initial = saved;
-  } catch (e) {}
-  applyLang(initial, false);
+  let start = 'en';
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'ar' || q === 'en') start = q;
+  else { try { start = localStorage.getItem('tedweb:lang') || 'en'; } catch (e) {} }
+  applyLang(start, false);
 
-  if (btn) {
-    btn.addEventListener('click', () => {
-      applyLang(html.getAttribute('lang') === 'ar' ? 'en' : 'ar', true);
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      applyLang(root.getAttribute('lang') === 'ar' ? 'en' : 'ar', true);
     });
   }
 
-  /* ───────── header ───────── */
-  const top = document.querySelector('.top');
+  /* ───────────── header ───────────── */
+  const top = document.getElementById('topbar');
   const onScroll = () => { if (top) top.classList.toggle('scrolled', scrollY > 24); };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ───────── section reveals ─────────
-     Content is only ever hidden when .js-reveal is on <html>, which the inline
-     head script sets when IntersectionObserver exists. Three layers of safety:
-     the observer, an on-load sweep of anything already on screen, and a hard
-     timer that shows everything if the observer never fired. */
+  /* ───────────── section reveals ─────────────
+     Content is only hidden when .js-reveal is set by the inline head
+     script (JS + IntersectionObserver present). Three safety layers:
+     the observer, an on-load sweep of anything already on screen, and a
+     hard timer that shows everything if the observer never fired. */
   const revealables = Array.from(document.querySelectorAll('.reveal'));
   const showAll = () => revealables.forEach((el) => el.classList.add('in'));
   const showOnScreen = () => revealables.forEach((el) => {
@@ -63,7 +75,7 @@
     if (r.top < innerHeight * 1.02 && r.bottom > -40) el.classList.add('in');
   });
 
-  if ('IntersectionObserver' in window && document.documentElement.classList.contains('js-reveal')) {
+  if ('IntersectionObserver' in window && root.classList.contains('js-reveal')) {
     let fired = 0;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -71,7 +83,6 @@
       });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
     revealables.forEach((el) => io.observe(el));
-
     showOnScreen();
     addEventListener('load', showOnScreen);
     setTimeout(showOnScreen, 1200);
@@ -80,181 +91,195 @@
     showAll();
   }
 
-  /* ───────── hero: particles + continuous parallax ───────── */
-  const canvas = document.getElementById('dust');
-  const stagePortrait = document.querySelector('.stage-portrait');
-  const shapeWrap = document.querySelector('.shape-wrap');
-  const stageType = document.querySelector('.stage-type');
-  const hero = document.getElementById('hero');
-  const img = document.querySelector('.portrait');
-  if (!canvas || !stagePortrait || !img) return;
-
-  const ctx = canvas.getContext('2d');
-  const SRC = { w: 1229, h: 1280 };
-  const COUNT_CAP = 7600;
-  let pts = [];
-  let W = 0, H = 0, dpr = 1;
-  let t0 = 0, raf = 0, live = true;
-  let px = 0, py = 0, tpx = 0, tpy = 0;
-  let mx = 0, my = 0, tmx = 0, tmy = 0, scrollShift = 0;
-
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-
-  function objectPosition() {
-    const op = getComputedStyle(img).objectPosition || '50% 10%';
-    const parts = op.split(' ').map((v) => parseFloat(v) / 100);
-    return { ox: isNaN(parts[0]) ? 0.5 : parts[0], oy: isNaN(parts[1]) ? 0.1 : parts[1] };
+  /* ───────────── certifications render ───────────── */
+  const certSection = document.querySelector('[data-certs]');
+  const certList = document.querySelector('[data-certs-list]');
+  const certCount = document.querySelector('[data-certs-count]');
+  if (certSection && certList && CERTIFICATIONS.length) {
+    CERTIFICATIONS.forEach((c) => {
+      const li = document.createElement('li');
+      const title = document.createElement('span');
+      title.className = 'cert-title';
+      title.textContent = c.title || '';
+      li.appendChild(title);
+      const issuer = document.createElement('span');
+      issuer.className = 'cert-issuer';
+      issuer.textContent = c.issuer || '';
+      li.appendChild(issuer);
+      const year = document.createElement('span');
+      year.className = 'cert-year';
+      year.textContent = c.year || '';
+      li.appendChild(year);
+      if (c.url) {
+        const link = document.createElement('a');
+        link.href = c.url; link.target = '_blank'; link.rel = 'noopener';
+        link.setAttribute('aria-label', c.title || 'certificate');
+        link.appendChild(li);
+        certList.appendChild(link);
+      } else {
+        certList.appendChild(li);
+      }
+    });
+    if (certCount) certCount.textContent = String(CERTIFICATIONS.length).padStart(2, '0');
+    certSection.hidden = false;
+    certSection.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
   }
 
-  function layout() {
-    const r = stagePortrait.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = r.width; H = r.height;
+  /* ───────────── work tiles: image follows the cursor ───────────── */
+  if (!reduceMotion && matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('[data-tilt]').forEach((tile) => {
+      const img = tile.querySelector('.tile-shot img');
+      if (!img) return;
+      tile.addEventListener('pointermove', (ev) => {
+        const r = tile.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / r.width - 0.5;
+        const y = (ev.clientY - r.top) / r.height - 0.5;
+        img.style.setProperty('--mx', (x * -14).toFixed(1) + 'px');
+        img.style.setProperty('--my', (y * -10).toFixed(1) + 'px');
+      }, { passive: true });
+      tile.addEventListener('pointerleave', () => {
+        img.style.setProperty('--mx', '0px');
+        img.style.setProperty('--my', '0px');
+      });
+    });
+  }
+
+  /* ───────────── hero: starfield + parallax ───────────── */
+  const hero = document.getElementById('hero');
+  const canvas = document.getElementById('stars');
+  const figure = document.getElementById('heroFigure');
+  const copy = document.getElementById('heroCopy');
+  const neb = document.querySelector('.nebula');
+  if (!hero || !canvas || !figure || !copy) return;
+
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const LAYERS = [
+    { n: 0.5, r: 0.55, a: 0.42, depth: 0.35, speed: 2.2 },
+    { n: 0.32, r: 0.85, a: 0.6, depth: 0.7, speed: 4.4 },
+    { n: 0.18, r: 1.25, a: 0.85, depth: 1.15, speed: 7.2 }
+  ];
+  let W = 0, H = 0, dpr = 1, stars = [];
+  let tmx = 0, tmy = 0, mx = 0, my = 0;      /* pointer, -0.5..0.5 */
+  let scrollShift = 0, tscroll = 0;
+  let raf = 0, last = 0, live = true;
+
+  function build() {
+    const rect = hero.getBoundingClientRect();
+    W = Math.max(320, Math.round(rect.width));
+    H = Math.max(420, Math.round(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px';
     canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const { ox, oy } = objectPosition();
-    const s = Math.max(W / SRC.w, H / SRC.h);
-    const dw = SRC.w * s, dh = SRC.h * s;
-    const offX = (W - dw) * ox, offY = (H - dh) * oy;
-
-    for (const p of pts) {
-      p.tx = offX + p.x * s;
-      p.ty = offY + p.y * s;
-      const rad = p.rad * (W < 700 ? 0.55 : 1);
-      p.sx = p.tx + Math.cos(p.ang) * rad;
-      p.sy = p.ty + Math.sin(p.ang) * rad;
-    }
-  }
-
-  function frame(now) {
-    if (!live) return;
-    raf = requestAnimationFrame(frame);
-    if (!t0) t0 = now;
-    const t = now - t0;
-
-    /* eased pointer + scroll offsets, shared by every layer */
-    px += (tpx - px) * 0.06;
-    py += (tpy - py) * 0.06;
-    mx += (tmx - mx) * 0.05;
-    my += (tmy - my) * 0.05;
-
-    if (stagePortrait) {
-      stagePortrait.style.transform =
-        'translate3d(' + (mx * -16).toFixed(2) + 'px,' + (my * -10 + scrollShift).toFixed(2) + 'px,0)';
-    }
-    if (shapeWrap) {
-      shapeWrap.style.transform =
-        'translate3d(' + (mx * -30).toFixed(2) + 'px,' + (my * -20 + scrollShift * 0.55).toFixed(2) + 'px,0)';
-    }
-    if (stageType) {
-      stageType.style.transform =
-        'translate3d(' + (mx * 7).toFixed(2) + 'px,' + (my * 5).toFixed(2) + 'px,0)';
-    }
-
-    if (!pts.length) return;
-    ctx.clearRect(0, 0, W, H);
-
-    const settled = clamp01((t - 2400) / 900);
-    const baseAlpha = 1 - settled * 0.52;
-    const buckets = [[], [], [], [], [], []];
-
-    for (const p of pts) {
-      const e = easeOut(clamp01((t - p.delay) / 950));
-      if (e <= 0) continue;
-      const driftX = settled > 0 ? Math.sin(now * 0.00055 + p.ph) * 1.5 * settled : 0;
-      const driftY = settled > 0 ? Math.cos(now * 0.00042 + p.ph * 1.3) * 1.1 * settled : 0;
-      const x = p.sx + (p.tx - p.sx) * e + driftX + px * p.z;
-      const y = p.sy + (p.ty - p.sy) * e + driftY + py * p.z;
-      if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
-      buckets[p.b].push(x, y, e);
-    }
-
-    for (let b = 0; b < 6; b++) {
-      const arr = buckets[b];
-      if (!arr.length) continue;
-      const a = baseAlpha * (0.2 + b * 0.125);
-      ctx.fillStyle = 'rgba(214,232,255,' + a.toFixed(3) + ')';
-      for (let i = 0; i < arr.length; i += 3) {
-        const size = 0.7 + arr[i + 2] * 0.9;
-        ctx.fillRect(arr[i], arr[i + 1], size, size);
-      }
-    }
-  }
-
-  function start() {
-    layout();
-    t0 = 0;
-    raf = requestAnimationFrame(frame);
-  }
-
-  fetch('assets/points.json')
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((data) => {
-      const all = data.p || [];
-      const narrow = innerWidth < 700;
-      let step = all.length > COUNT_CAP ? Math.ceil(all.length / COUNT_CAP) : 1;
-      if (narrow) step = Math.max(step, 2);
-      for (let i = 0; i < all.length; i += step) {
-        const [x, y, l] = all[i];
-        pts.push({
-          x, y,
-          b: Math.min(5, Math.floor(l / 43)),
-          ang: Math.random() * Math.PI * 2,
-          rad: 260 + Math.random() * 620,
-          ph: Math.random() * Math.PI * 2,
-          z: 0.35 + Math.random() * 0.65,
-          delay: 140 + (y / SRC.h) * 520 + Math.random() * 220
+    /* cap the total so a mid-range phone stays smooth */
+    const budget = W < 700 ? 190 : W < 1100 ? 300 : 430;
+    stars = [];
+    LAYERS.forEach((L, li) => {
+      const count = Math.max(14, Math.round(budget * L.n));
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: L.r * (0.6 + Math.random() * 0.9),
+          a: L.a * (0.55 + Math.random() * 0.45),
+          depth: L.depth,
+          speed: L.speed * (0.6 + Math.random() * 0.8),
+          layer: li
         });
       }
-      start();
-    })
-    .catch(() => {
-      /* without the point cloud the portrait still reveals and still breathes */
-      if (!reduceMotion) raf = requestAnimationFrame(frame);
     });
+  }
+
+  function draw(dt) {
+    ctx.clearRect(0, 0, W, H);
+    const drift = Math.min(dt, 50) / 1000;
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      s.y += s.speed * drift;
+      if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
+      let x = s.x + mx * 46 * s.depth;
+      let y = s.y + my * 34 * s.depth + scrollShift * s.depth;
+      if (x < -6) x += W + 12; else if (x > W + 6) x -= W + 12;
+      if (y < -8) y += H + 16; else if (y > H + 8) y -= H + 16;
+      const a = s.a * (0.82 + 0.18 * Math.sin((s.x + s.y) * 0.01 + last * 0.0002));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = s.layer === 2 ? '#dce8ff' : '#b9cdf0';
+      ctx.beginPath();
+      ctx.arc(x, y, s.r, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(ts) {
+    if (!last) last = ts;
+    const dt = ts - last;
+    last = ts;
+    mx += (tmx - mx) * 0.06;
+    my += (tmy - my) * 0.06;
+    scrollShift += (tscroll - scrollShift) * 0.08;
+
+    /* portrait and copy move at different rates: depth, not a slideshow */
+    figure.style.transform =
+      'translate3d(' + (mx * -22).toFixed(2) + 'px,' + (my * -14 + scrollShift * 0.16).toFixed(2) + 'px,0)';
+    copy.style.transform =
+      'translate3d(' + (mx * 9).toFixed(2) + 'px,' + (my * 6 + scrollShift * 0.06).toFixed(2) + 'px,0)';
+    if (neb) neb.style.transform = 'translate3d(' + (mx * -34).toFixed(2) + 'px,' + (my * -18).toFixed(2) + 'px,0)';
+
+    draw(dt);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function startScene() {
+    if (raf || reduceMotion) return;
+    last = 0;
+    raf = requestAnimationFrame(frame);
+  }
+  function stopScene() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  build();
 
   if (reduceMotion) {
-    if (canvas) canvas.style.display = 'none';
-    return;
-  }
-
-  /* pointer parallax */
-  if (matchMedia('(hover: hover)').matches) {
-    addEventListener('pointermove', (ev) => {
-      tmx = ev.clientX / innerWidth - 0.5;
-      tmy = ev.clientY / innerHeight - 0.5;
-      tpx = tmx * 18;
-      tpy = tmy * 12;
+    /* static, calm: one frame of stars, no loop */
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach((s) => {
+      ctx.globalAlpha = s.a * 0.8;
+      ctx.fillStyle = '#b9cdf0';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  } else {
+    if (matchMedia('(hover: hover)').matches) {
+      addEventListener('pointermove', (ev) => {
+        tmx = ev.clientX / innerWidth - 0.5;
+        tmy = ev.clientY / innerHeight - 0.5;
+      }, { passive: true });
+    }
+    addEventListener('scroll', () => {
+      tscroll = -Math.min(scrollY, innerHeight * 1.2) * 0.22;
     }, { passive: true });
+
+    /* only burn frames while the hero is on screen */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => {
+        es.forEach((e) => { live = e.isIntersecting; live ? startScene() : stopScene(); });
+      }, { threshold: 0 }).observe(hero);
+    } else {
+      startScene();
+    }
+    document.addEventListener('visibilitychange', () => {
+      document.hidden ? stopScene() : (live && startScene());
+    });
+
+    let rz;
+    addEventListener('resize', () => {
+      clearTimeout(rz);
+      rz = setTimeout(() => { build(); if (!raf) startScene(); }, 200);
+    });
   }
-
-  /* scroll parallax: the portrait drifts slower than the page */
-  addEventListener('scroll', () => {
-    const y = Math.min(scrollY, innerHeight * 1.4);
-    scrollShift = -y * 0.06;
-    tpx = (tmx * 18) - 0;
-  }, { passive: true });
-
-  /* pause the canvas work when the hero is off screen */
-  if ('IntersectionObserver' in window && hero) {
-    const hio = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting && !live) { live = true; raf = requestAnimationFrame(frame); }
-        else if (!en.isIntersecting && live) { live = false; cancelAnimationFrame(raf); }
-      });
-    }, { threshold: 0 });
-    hio.observe(hero);
-  }
-
-  let rt;
-  addEventListener('resize', () => {
-    clearTimeout(rt);
-    rt = setTimeout(layout, 220);
-  });
 })();
