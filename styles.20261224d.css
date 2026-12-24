@@ -600,13 +600,30 @@ html[lang="ar"] .footer-in{letter-spacing:0;text-transform:none;font-size:11.5px
   .nav a{display:none}
 }
 @media (max-width:520px){
-  .fig-scene{height:min(40svh,330px)}
-  /* keep the foot bar on screen on a short phone */
-  @media (max-height:780px){.fig-scene{height:min(34svh,286px)}}
-  /* the English copy is two rows taller than the Arabic; on a 360x800 or a
-     320x700 phone that pushed the foot bar 15-16px below the fold. Trim the
-     top of the hero, never the portrait. */
-  .hero-inner{padding-block-start:clamp(40px,5.2vh,64px)}
+  /* the nav row is fixed over the hero, so it must be short enough that his hair
+     never runs under the LET'S TALK button */
+  .top{padding-block:clamp(10px,1.6vh,16px)}
+  .nav{gap:10px}
+  .nav a.nav-cta{padding:7px 10px;font-size:10px;letter-spacing:.08em}
+  html[lang="ar"] .nav a.nav-cta{font-size:11px}
+  .lang{font-size:10.5px;padding:5px 9px}
+  /* the portrait is the one elastic part of the column: it takes whatever height
+     is left after the name and the copy, up to its cap. On a short phone it gives
+     height back instead of pushing the whole column up under the nav. */
+  .fig-scene{height:auto;flex:1 1 auto;min-height:118px;max-height:min(40svh,330px)}
+  /* the padding is the clearance under the fixed nav row */
+  .hero-inner{padding-block-start:clamp(64px,8vh,88px)}
+  /* very narrow phones (a 289-320 CSS px viewport): scale the type down so the
+     whole hero, foot bar included, still lands on one screen */
+  @media (max-width:340px){
+    .h1-name{font-size:clamp(1.7rem,12.6vw,2.9rem)}
+    html[lang="ar"] .h1-name{font-size:clamp(1.7rem,13.6vw,3rem)}
+    .hero-facts{font-size:8px;letter-spacing:.2em}
+    .hero-sub{font-size:13px;line-height:1.55;margin-block-start:12px}
+    .hero-meta{font-size:6.6px;letter-spacing:.08em}
+    .hero-cta{margin-block-start:14px}
+    .hero-cta .btn{font-size:10.5px;padding:11px 8px}
+  }
   .h1-name{font-size:clamp(2rem,min(15.4vw,7.2vh),3.6rem);letter-spacing:.08em}
   html[lang="ar"] .h1-name{font-size:clamp(2rem,min(16.2vw,7.6vh),3.9rem)}
   .hero-meta{font-size:7.2px;letter-spacing:.1em;gap:5px 9px}
