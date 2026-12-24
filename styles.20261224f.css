@@ -607,22 +607,35 @@ html[lang="ar"] .footer-in{letter-spacing:0;text-transform:none;font-size:11.5px
   .nav a.nav-cta{padding:7px 10px;font-size:10px;letter-spacing:.08em}
   html[lang="ar"] .nav a.nav-cta{font-size:11px}
   .lang{font-size:10.5px;padding:5px 9px}
-  /* the portrait is the one elastic part of the column: it takes whatever height
-     is left after the name and the copy, up to its cap. On a short phone it gives
-     height back instead of pushing the whole column up under the nav. */
-  .fig-scene{height:auto;flex:1 1 auto;min-height:118px;max-height:min(40svh,330px)}
+  .fig-scene{height:min(40svh,330px)}
+  /* short phones keep the portrait's size and give the height back from the type */
+  @media (max-height:780px){.fig-scene{height:min(34svh,286px)}}
   /* the padding is the clearance under the fixed nav row */
   .hero-inner{padding-block-start:clamp(64px,8vh,88px)}
   /* very narrow phones (a 289-320 CSS px viewport): scale the type down so the
      whole hero, foot bar included, still lands on one screen */
+  /* 341-380: a middle step, enough to keep a 360x800 phone on one screen */
+  @media (max-width:380px){
+    .hero-inner{padding-block-start:clamp(60px,7.2vh,80px)}
+    .hero-facts{font-size:8px;letter-spacing:.18em;margin-block-start:10px;padding-block-start:8px}
+    .hero-sub{font-size:12px;line-height:1.5;margin-block-start:10px}
+    .hero-meta{font-size:6.6px;letter-spacing:.06em;margin-block-start:8px;gap:4px 7px}
+    .hero-cta{margin-block-start:11px}
+    .hero-cta .btn{font-size:10.5px;padding:9px 8px}
+    .hero-copy{padding-block:4px 10px}
+  }
   @media (max-width:340px){
-    .h1-name{font-size:clamp(1.7rem,12.6vw,2.9rem)}
-    html[lang="ar"] .h1-name{font-size:clamp(1.7rem,13.6vw,3rem)}
-    .hero-facts{font-size:8px;letter-spacing:.2em}
-    .hero-sub{font-size:13px;line-height:1.55;margin-block-start:12px}
-    .hero-meta{font-size:6.6px;letter-spacing:.08em}
-    .hero-cta{margin-block-start:14px}
-    .hero-cta .btn{font-size:10.5px;padding:11px 8px}
+    .hero-inner{padding-block-start:clamp(56px,6.8vh,76px)}
+    .h1-name{font-size:clamp(1.35rem,10.4vw,2.2rem)}
+    html[lang="ar"] .h1-name{font-size:clamp(1.35rem,11.2vw,2.3rem)}
+    .hero-facts{font-size:7px;letter-spacing:.14em;margin-block-start:7px;padding-block-start:6px}
+    .hero-sub{font-size:11px;line-height:1.45;margin-block-start:6px}
+    html[lang="ar"] .hero-sub{font-size:10.4px;line-height:1.42}
+    html[lang="ar"] .hero-facts{font-size:6.6px}
+    .hero-meta{font-size:6px;letter-spacing:.05em;margin-block-start:7px;gap:4px 6px}
+    .hero-cta{margin-block-start:9px}
+    .hero-cta .btn{font-size:9.5px;padding:8px 6px;letter-spacing:.06em}
+    .hero-copy{padding-block:2px 4px}
   }
   .h1-name{font-size:clamp(2rem,min(15.4vw,7.2vh),3.6rem);letter-spacing:.08em}
   html[lang="ar"] .h1-name{font-size:clamp(2rem,min(16.2vw,7.6vh),3.9rem)}
