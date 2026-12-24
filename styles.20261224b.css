@@ -603,6 +603,10 @@ html[lang="ar"] .footer-in{letter-spacing:0;text-transform:none;font-size:11.5px
   .fig-scene{height:min(40svh,330px)}
   /* keep the foot bar on screen on a short phone */
   @media (max-height:780px){.fig-scene{height:min(34svh,286px)}}
+  /* the English copy is two rows taller than the Arabic; on a 360x800 or a
+     320x700 phone that pushed the foot bar 15-16px below the fold. Trim the
+     top of the hero, never the portrait. */
+  .hero-inner{padding-block-start:clamp(40px,5.2vh,64px)}
   .h1-name{font-size:clamp(2rem,min(15.4vw,7.2vh),3.6rem);letter-spacing:.08em}
   html[lang="ar"] .h1-name{font-size:clamp(2rem,min(16.2vw,7.6vh),3.9rem)}
   .hero-meta{font-size:7.2px;letter-spacing:.1em;gap:5px 9px}
