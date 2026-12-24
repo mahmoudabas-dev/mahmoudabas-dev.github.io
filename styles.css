@@ -133,16 +133,23 @@ html[dir="rtl"] .stars-front{
 
 .hero-inner{
   position:relative;z-index:2;flex:1;
-  display:flex;align-items:center;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
   width:100%;max-width:1440px;margin-inline:auto;
-  padding:clamp(92px,12vh,130px) var(--pad) 0;
+  padding:clamp(84px,10vh,116px) var(--pad) 0;
   min-height:0;
 }
 .hero-copy{
   position:relative;z-index:6;
-  max-width:min(50%,620px);
-  padding-block:clamp(16px,3vh,30px) clamp(40px,8vh,80px);
+  max-width:min(45%,520px);
+  padding-block:clamp(10px,2vh,20px) clamp(22px,3.6vh,36px);
   will-change:transform;
+}
+/* the name is architecture: it runs the full width above the column and sits
+   behind the portrait, so his head crops the last letters the way the reference
+   crops its wordmark. The copy column stays narrow underneath it. */
+.hero-h1{
+  position:relative;z-index:1;width:100%;
+  margin:0;will-change:transform;
 }
 .eyebrow{
   display:flex;align-items:center;gap:10px;margin:0 0 clamp(14px,2.4vh,24px);
@@ -150,53 +157,66 @@ html[dir="rtl"] .stars-front{
 }
 html[lang="ar"] .eyebrow{letter-spacing:.02em;text-transform:none;font-size:12.5px}
 .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.18)}
-.hero-h1{margin:0;display:flex;flex-direction:column;gap:clamp(4px,1vh,10px)}
 .h1-name{
-  font-family:var(--f-display);font-weight:400;
-  font-size:clamp(2.6rem,5.6vw,5rem);line-height:.9;letter-spacing:-.015em;
+  display:block;
+  font-family:var(--f-body);font-weight:500;
+  font-size:clamp(2.6rem,min(15vw,20.5vh),13rem);line-height:.94;letter-spacing:.1em;
   text-transform:uppercase;
-  background:linear-gradient(178deg,#ffffff 0%,#e8f0ff 44%,#a9c2ea 100%);
+  background:linear-gradient(178deg,#ffffff 0%,#eaf1ff 54%,#c3d2ea 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
+/* same face, same weight in both languages: the scale carries it, not the bold.
+   Arabic keeps letter-spacing 0 because tracking breaks the joins. */
 html[lang="ar"] .h1-name{
-  font-family:var(--f-body);font-weight:700;text-transform:none;letter-spacing:0;
-  font-size:clamp(2.4rem,6.2vw,5.2rem);line-height:1.05;
+  font-family:var(--f-body);font-weight:500;text-transform:none;letter-spacing:0;
+  font-size:clamp(2.6rem,min(12.8vw,18.5vh),12.5rem);line-height:1.06;
+  white-space:nowrap;
 }
-.h1-role{
-  font-family:var(--f-display);font-size:clamp(1.5rem,3.7vw,3.1rem);line-height:1;
-  text-transform:uppercase;letter-spacing:.005em;
-  background:linear-gradient(96deg,#8ab4ff 0%,#3b82f6 52%,#1d4ed8 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
+/* the one metadata line: his real facts, monospaced and widely tracked */
+.hero-facts{
+  margin:clamp(14px,2.2vh,22px) 0 0;padding-block-start:clamp(10px,1.5vh,14px);
+  border-block-start:1px solid rgba(150,180,230,.16);max-width:430px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:10px;line-height:1.7;letter-spacing:.3em;text-transform:uppercase;
+  color:#93a8c6;
 }
-html[lang="ar"] .h1-role{
-  font-family:var(--f-body);font-weight:600;text-transform:none;
-  font-size:clamp(1.35rem,3.1vw,2.5rem);
+html[lang="ar"] .hero-facts{
+  font-family:var(--f-body);font-size:12.5px;letter-spacing:0;text-transform:none;line-height:1.8;
 }
 .hero-sub{
-  margin:clamp(16px,2.6vh,26px) 0 0;max-width:44ch;
+  margin:clamp(12px,2vh,20px) 0 0;max-width:44ch;
   font-size:clamp(.95rem,1.35vw,1.12rem);line-height:1.62;color:var(--ink-2);
 }
 html[lang="ar"] .hero-sub{line-height:1.85;font-size:clamp(.98rem,1.4vw,1.15rem)}
 .hero-meta{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;
-  margin:clamp(16px,2.4vh,24px) 0 0;font-size:11px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--muted);
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px 13px;
+  margin:clamp(10px,1.7vh,17px) 0 0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:9.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:#6f7f97;
 }
-.hero-meta span{position:relative;padding-inline-start:0}
-.hero-meta span+span::before{
-  content:"";position:absolute;inset-inline-start:-8px;inset-block-start:50%;
-  width:3px;height:3px;border-radius:50%;background:rgba(140,170,220,.5);transform:translateY(-50%);
+.hero-meta > span{position:relative;white-space:nowrap}
+/* the separator hangs off the END of each item, so a wrapped line can never
+   begin with a stray dot. Direct children only: the language spans nested inside
+   an item must not each grow their own dot. */
+.hero-meta > span:not(.meta-break):not(:last-child)::after{
+  content:"·";display:inline-block;margin-inline-start:7px;color:rgba(140,170,220,.55);
 }
+/* on a phone the stack line is two deliberate rows instead of one orphan word */
+.meta-break{display:none}
 html[lang="ar"] .hero-meta{letter-spacing:0;text-transform:none;font-size:12px}
-.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-block-start:clamp(22px,3.4vh,34px)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-block-start:clamp(16px,2.5vh,27px)}
 .btn{
-  display:inline-flex;align-items:center;gap:8px;padding:12px 20px;
-  font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;
-  border:1px solid var(--line-2);transition:all .35s var(--ease);
+  display:inline-flex;align-items:center;gap:8px;padding:10px 18px;
+  border-radius:999px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  border:1px solid rgba(150,180,230,.26);background:transparent;
+  transition:all .35s var(--ease);
 }
-html[lang="ar"] .btn{letter-spacing:0;text-transform:none;font-size:14px}
-.btn-solid{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 10px 30px -12px rgba(59,130,246,.7)}
-.btn-solid:hover{background:#2f6fe0;border-color:#2f6fe0;transform:translateY(-2px)}
+html[lang="ar"] .btn{font-family:var(--f-body);letter-spacing:0;text-transform:none;font-size:13px}
+.btn-solid{background:rgba(59,130,246,.12);border-color:rgba(96,156,255,.66);color:#e2edff}
+.btn-solid:hover{background:rgba(59,130,246,.24);border-color:rgba(130,180,255,.9);transform:translateY(-2px)}
 .btn-ghost{color:var(--ink-2)}
 .btn-ghost:hover{border-color:var(--accent);color:#fff;background:rgba(59,130,246,.1)}
 
@@ -260,13 +280,53 @@ html[lang="ar"] .btn{letter-spacing:0;text-transform:none;font-size:14px}
   0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.92}
   50%{transform:translate3d(-2px,1px,0) scale(1.035);opacity:1}
 }
+.portrait-grade{position:relative;display:flex;align-items:flex-end;height:100%;isolation:isolate}
 .portrait{
   position:relative;z-index:2;
   height:100%;width:auto;max-width:none;
   object-fit:contain;object-position:bottom right;
   transform:translateZ(0);
+  /* MIRAGE-style grade: a cool cast, and two rim lights that follow the cut-out
+     edge because drop-shadow is drawn from the image's own alpha. */
+  filter:saturate(.9) contrast(1.06) brightness(.98);
 }
 html[dir="rtl"] .portrait{object-position:bottom left}
+/* the wash and the vignette are clipped to his silhouette, so nothing paints
+   over the starfield behind him */
+.pg-wash,html[dir="rtl"] .pg-rim{
+  background:linear-gradient(260deg,rgba(126,176,255,.72) 0%,rgba(126,176,255,.2) 14%,rgba(126,176,255,0) 30%);
+}
+.pg-vig{
+  position:absolute;inset:0;z-index:3;pointer-events:none;
+  -webkit-mask-image:var(--pg-mask);mask-image:var(--pg-mask);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+/* the cool cast falls off towards the face: skin stays his, the suit goes to night */
+.pg-wash{
+  background:linear-gradient(178deg,
+    rgba(58,102,255,0) 0%,
+    rgba(58,102,255,.16) 26%,
+    rgba(66,96,255,.46) 55%,
+    rgba(104,66,255,.6) 100%);
+  mix-blend-mode:color;opacity:.85;
+}
+/* a rim on the side the studio light already comes from */
+.pg-rim{
+  position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(100deg,rgba(126,176,255,.72) 0%,rgba(126,176,255,.2) 14%,rgba(126,176,255,0) 30%);
+  mix-blend-mode:screen;
+  -webkit-mask-image:var(--pg-mask);mask-image:var(--pg-mask);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+.pg-vig{
+  background:
+    radial-gradient(74% 66% at 52% 32%,transparent 34%,rgba(3,6,13,.5) 70%,rgba(3,6,13,.94) 100%),
+    linear-gradient(180deg,transparent 62%,rgba(3,6,13,.85) 100%);
+}
+:root{--pg-mask:url(assets/portrait-cut.webp)}
+@media (max-width:640px){:root{--pg-mask:url(assets/portrait-cut-620.webp)}}
 
 .hero-foot{
   position:relative;z-index:6;
@@ -274,7 +334,7 @@ html[dir="rtl"] .portrait{object-position:bottom left}
   padding:14px var(--pad) clamp(16px,2.6vh,24px);
   font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
   border-block-start:1px solid rgba(120,150,200,.1);
-  margin-block-start:clamp(20px,4vh,44px);
+  margin-block-start:clamp(12px,2.2vh,26px);
 }
 .hf-scroll{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2)}
 .hf-scroll:hover{color:#fff}
@@ -503,23 +563,34 @@ html[lang="ar"] .footer-in{letter-spacing:0;text-transform:none;font-size:11.5px
 @media (max-width:1000px){
   .hero-inner{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;padding-block-start:clamp(76px,10vh,110px)}
   .fig-scene{
-    position:relative;order:-1;inset:auto;width:100%;height:min(50svh,430px);
+    position:relative;order:-1;inset:auto;width:100%;height:min(33svh,312px);
     margin-block-end:-8px;perspective:900px;
   }
   .hero-figure{justify-content:center}
-  .portrait{
-    height:100%;object-position:bottom center;
+  /* the fade lives on the wrapper, not on the image: a masked image drops out of
+     the backdrop its blend layers paint onto, which turned the grade into fog */
+  .portrait-grade{
     -webkit-mask-image:linear-gradient(180deg,#000 82%,rgba(0,0,0,.35) 95%,transparent 100%);
     mask-image:linear-gradient(180deg,#000 82%,rgba(0,0,0,.35) 95%,transparent 100%);
   }
+  .portrait{height:100%;object-position:bottom center}
   /* stacked layout: the portrait carries its own bottom fade, so the front haze
      only dimmed the buttons. Keep it off the copy on narrow screens. */
   .haze-front{display:none}
   /* the copy lifts into the portrait's fade so the two read as one composition */
-  .hero-copy{padding-block:clamp(10px,2vh,22px) clamp(22px,4vh,40px);max-width:none;margin-block-start:-clamp(6px,2vh,22px)}
-  .hero-h1{gap:6px}
+  .hero-copy{padding-block:clamp(8px,1.6vh,18px) clamp(16px,3vh,30px);max-width:none;margin-block-start:-clamp(6px,2vh,22px)}
+  .hero-inner{padding-block-start:clamp(60px,7.4vh,84px)}
+  .hero-h1{width:100%}
+  .h1-name{font-size:clamp(2.4rem,min(11.2vw,11.4vh),6.6rem)}
+  html[lang="ar"] .h1-name{font-size:clamp(2.4rem,min(14.4vw,15.6vh),8.6rem)}
   .tiles{grid-template-columns:1fr 1fr}
   .contact-card{grid-template-columns:1fr}
+}
+/* short stacked viewports (a laptop with the browser chrome open): the portrait
+   gives back height so the buttons stay above the fold */
+@media (max-width:1000px) and (max-height:780px){
+  .fig-scene{height:min(30svh,280px)}
+  .hero-inner{padding-block-start:clamp(64px,8vh,88px)}
 }
 @media (max-width:760px){
   .tiles{grid-template-columns:1fr}
@@ -529,10 +600,18 @@ html[lang="ar"] .footer-in{letter-spacing:0;text-transform:none;font-size:11.5px
   .nav a{display:none}
 }
 @media (max-width:520px){
-  .fig-scene{height:min(50svh,400px)}
-  .h1-name{font-size:clamp(2.2rem,10.6vw,3rem)}
+  .fig-scene{height:min(40svh,330px)}
+  /* keep the foot bar on screen on a short phone */
+  @media (max-height:780px){.fig-scene{height:min(34svh,286px)}}
+  .h1-name{font-size:clamp(2rem,min(15.4vw,7.2vh),3.6rem);letter-spacing:.08em}
+  html[lang="ar"] .h1-name{font-size:clamp(2rem,min(16.2vw,7.6vh),3.9rem)}
+  .hero-meta{font-size:7.2px;letter-spacing:.1em;gap:5px 9px}
+  .hero-meta > .meta-break{display:block;flex-basis:100%;height:0;margin:0}
+  .hero-facts{font-size:8.5px;letter-spacing:.24em;margin-block-start:14px;padding-block-start:11px}
+  .hero-sub{margin-block-start:14px}
+  .hero-meta{margin-block-start:12px}
+  .hero-cta{margin-block-start:18px}
   .h1-role{font-size:clamp(1.25rem,7vw,1.7rem)}
-  .hero-meta{font-size:10px;gap:6px 10px}
   .hero-cta{width:100%}
   .btn{flex:1 1 auto;justify-content:center}
   .footer-in{flex-direction:column;gap:6px;text-align:center}
@@ -547,4 +626,11 @@ html[lang="ar"] .footer-in{letter-spacing:0;text-transform:none;font-size:11.5px
   .reveal,.js-reveal .reveal{opacity:1!important;transform:none!important}
   .fig-drift,.fig-breathe,.fig-media,.fig-glow,.haze-front{animation:none!important;transform:none!important}
   .stars{display:none}
+}
+
+/* narrow phones: the WhatsApp button had 3px too little room, so its arrow
+   dropped onto a line of its own. Give the padding and the gap back rather than
+   let the arrow orphan. */
+@media (max-width:400px){
+  .contact-cta{gap:10px 10px;padding:13px 16px}
 }

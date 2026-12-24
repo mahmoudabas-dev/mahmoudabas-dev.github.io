@@ -135,6 +135,7 @@
   const front = document.getElementById('starsFront');
   const figure = document.getElementById('heroFigure');
   const copy = document.getElementById('heroCopy');
+  const name = document.getElementById('heroName');
   const neb = document.querySelector('.nebula');
   if (!hero || !back || !front || !figure || !copy) return;
 
@@ -235,8 +236,12 @@
       (my * -14 + scrollShift * 0.16).toFixed(2) + 'px,0) ' +
       'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
 
-    copy.style.transform =
+    const copyT =
       'translate3d(' + (mx * 9).toFixed(2) + 'px,' + (my * 6 + scrollShift * 0.06).toFixed(2) + 'px,0)';
+    copy.style.transform = copyT;
+    /* the name rides with the copy, a touch further, so the two stay one layer */
+    if (name) name.style.transform =
+      'translate3d(' + (mx * 11).toFixed(2) + 'px,' + (my * 7 + scrollShift * 0.07).toFixed(2) + 'px,0)';
     if (neb) neb.style.transform = 'translate3d(' + (mx * -34).toFixed(2) + 'px,' + (my * -18).toFixed(2) + 'px,0)';
 
     draw(dt);
