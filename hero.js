@@ -35,6 +35,30 @@
   const langBtn = document.getElementById('lang');
   const descTag = document.querySelector('meta[name="description"]');
 
+  /* ───────────── pre-filled WhatsApp ─────────────
+     Every WhatsApp link on the page opens a conversation with the first
+     message already written, in the language the page is in, so the
+     visitor never faces an empty box. */
+  const WA_NUMBER = '201061878488';
+  const WA_TEXT = {
+    en: {
+      enquiry: 'Hi Mahmoud, I found your site and I would like to know your prices for a website.',
+      check: 'Hi Mahmoud, I would like the free site check. My site is:\n'
+    },
+    ar: {
+      enquiry: 'شفت موقعك وعايز أعرف أسعار المواقع',
+      check: 'أهلاً محمود، عايز الفحص المجاني. موقعي:\n'
+    }
+  };
+
+  function applyWa(code) {
+    const set = WA_TEXT[code] || WA_TEXT.en;
+    document.querySelectorAll('[data-wa]').forEach((a) => {
+      const text = set[a.getAttribute('data-wa')] || set.enquiry;
+      a.setAttribute('href', 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text));
+    });
+  }
+
   function applyLang(code, persist) {
     const c = COPY[code] || COPY.en;
     root.setAttribute('lang', c.lang);
@@ -42,6 +66,7 @@
     document.title = c.title;
     if (descTag) descTag.setAttribute('content', c.desc);
     if (langBtn) langBtn.textContent = c.toggle;
+    applyWa(c.lang);
     if (persist) { try { localStorage.setItem('tedweb:lang', c.lang); } catch (e) {} }
   }
 

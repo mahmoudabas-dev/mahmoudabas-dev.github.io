@@ -32,6 +32,9 @@ img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
+/* anchor landings clear the fixed header */
+section[id]{scroll-margin-block-start:clamp(72px,10vh,104px)}
+
 /* language spans --------------------------------------------------------- */
 [data-l]{display:none}
 html[lang="en"] [data-l="en"]{display:inline}
@@ -372,6 +375,43 @@ html[lang="ar"] .tile-desc{font-size:13px}
 html[lang="ar"] .tile-link{letter-spacing:0;text-transform:none;font-size:13px}
 .tile:hover .tile-link{gap:10px;color:#bcd4ff}
 
+/* ───────────────────────────── what you get ───────────────────────────── */
+.gets{padding-block:clamp(34px,6vh,72px) clamp(20px,4vh,44px)}
+.gets-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-block-end:clamp(16px,2.6vh,26px)}
+.gets-head h2{margin:0;font-size:clamp(1.3rem,2.2vw,1.85rem);font-weight:600;letter-spacing:-.01em}
+.gets-note{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+html[lang="ar"] .gets-note{letter-spacing:0;text-transform:none;font-size:12px}
+.gets-list{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  border-block-start:1px solid var(--line-2);border-block-end:1px solid var(--line-2);
+}
+.gets-list li{
+  display:grid;gap:5px;align-content:start;
+  padding:clamp(16px,2.2vw,22px) clamp(14px,1.8vw,20px);
+  border-inline-start:1px solid var(--line);
+}
+.gets-list li:first-child{border-inline-start:0}
+.gets-n{font-family:var(--f-display);font-size:10px;letter-spacing:.16em;color:var(--accent)}
+.gets-k{font-size:13.5px;font-weight:600;color:var(--ink)}
+html[lang="ar"] .gets-k{font-size:14.5px}
+.gets-v{font-size:12px;line-height:1.55;color:var(--muted)}
+html[lang="ar"] .gets-v{font-size:13px;line-height:1.7}
+@media (max-width:1000px){
+  .gets-list{grid-template-columns:1fr 1fr}
+  .gets-list li:nth-child(odd){border-inline-start:0}
+  .gets-list li:nth-child(n+3){border-block-start:1px solid var(--line)}
+}
+@media (max-width:560px){
+  .gets-head{flex-direction:column;align-items:flex-start;gap:6px}
+  .gets-list{grid-template-columns:1fr}
+  .gets-list li{grid-template-columns:auto 1fr;column-gap:12px;row-gap:2px;align-items:baseline;border-inline-start:0}
+  .gets-list li+li{border-block-start:1px solid var(--line)}
+  .gets-n{grid-column:1;grid-row:1}
+  .gets-k{grid-column:2;grid-row:1}
+  .gets-v{grid-column:2;grid-row:2}
+}
+
 /* ───────────────────────────── certifications ───────────────────────────── */
 .certs{padding-block:clamp(30px,6vh,60px) clamp(50px,8vh,90px)}
 .certs[hidden]{display:none!important}
@@ -385,6 +425,30 @@ html[lang="ar"] .tile-link{letter-spacing:0;text-transform:none;font-size:13px}
 .cert-year{font-family:var(--f-display);font-size:12px;letter-spacing:.14em;color:var(--accent)}
 
 /* ───────────────────────────── contact ───────────────────────────── */
+/* free site check — the offer that sits on the way to the contact card */
+.check{
+  display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,3vw,32px);
+  margin-block-end:clamp(14px,2.4vh,22px);
+  padding:clamp(16px,2.2vw,22px) clamp(18px,2.4vw,26px);
+  border:1px solid var(--line-2);
+  background:linear-gradient(90deg,rgba(59,130,246,.11),rgba(8,13,24,.55) 58%);
+}
+.check-copy{min-width:0}
+.check-k{margin:0 0 5px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-2)}
+html[lang="ar"] .check-k{letter-spacing:0;text-transform:none;font-size:12px}
+.check-t{margin:0;max-width:56ch;font-size:13px;line-height:1.6;color:var(--ink-2)}
+html[lang="ar"] .check-t{font-size:14px;line-height:1.75}
+.check-cta{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
+  padding:11px 16px;border:1px solid rgba(90,150,255,.5);color:#dbe7ff;
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  transition:background .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease);
+}
+.check-cta .ar{color:var(--accent-2)}
+.check-cta:hover{background:rgba(59,130,246,.18);border-color:rgba(120,175,255,.8);transform:translateY(-2px)}
+html[lang="ar"] .check-cta{letter-spacing:0;text-transform:none;font-size:13px}
+@media (max-width:760px){.check{flex-direction:column;align-items:flex-start}}
+
 .contact{padding-block:clamp(40px,8vh,90px) clamp(50px,9vh,110px)}
 .contact-card{
   position:relative;overflow:hidden;
@@ -442,6 +506,10 @@ html[lang="ar"] .ch:hover .ch-value .ar{transform:translate(-2px,-2px)}
 .footer{border-block-start:1px solid var(--line);padding-block:clamp(20px,3vh,30px)}
 .footer-in{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 html[lang="ar"] .footer-in{letter-spacing:0;text-transform:none;font-size:11.5px}
+.foot-end{display:inline-flex;align-items:center;gap:14px}
+.foot-wa{color:var(--muted);transition:color .3s var(--ease)}
+.foot-wa:hover{color:var(--accent-2)}
+.foot-wa .ar{color:var(--accent-2)}
 
 /* ───────────────────────────── responsive ───────────────────────────── */
 @media (max-width:1000px){
