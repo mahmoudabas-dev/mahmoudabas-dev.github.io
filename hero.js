@@ -144,87 +144,104 @@
     });
   }
 
-  /* ───────────── hero: starfield + parallax ───────────── */
+  /* ───────────── hero: layered starfield, 3D portrait, reveal ─────────────
+     The near star layer is painted on a canvas ABOVE the portrait, so stars and
+     haze pass in front of him and the depth reads from occlusion, not just from
+     a transform. Swapping in a new photo needs only a new transparent cutout at
+     assets/portrait-cut.webp (plus the 620px mobile version): nothing here changes. */
   const hero = document.getElementById('hero');
-  const canvas = document.getElementById('stars');
+  const back = document.getElementById('starsBack');
+  const front = document.getElementById('starsFront');
   const figure = document.getElementById('heroFigure');
   const copy = document.getElementById('heroCopy');
   const neb = document.querySelector('.nebula');
-  if (!hero || !canvas || !figure || !copy) return;
+  if (!hero || !back || !front || !figure || !copy) return;
 
-  const ctx = canvas.getContext('2d', { alpha: true });
+  const bctx = back.getContext('2d', { alpha: true });
+  const fctx = front.getContext('2d', { alpha: true });
+
+  /* fg:true stars are drawn on the front canvas, over the portrait */
   const LAYERS = [
-    { n: 0.5, r: 0.55, a: 0.42, depth: 0.35, speed: 2.2 },
-    { n: 0.32, r: 0.85, a: 0.6, depth: 0.7, speed: 4.4 },
-    { n: 0.18, r: 1.25, a: 0.85, depth: 1.15, speed: 7.2 }
+    { n: 0.50, r: 0.55, a: 0.40, depth: 0.30, speed: 2.0, fg: false },
+    { n: 0.32, r: 0.85, a: 0.58, depth: 0.70, speed: 4.2, fg: false },
+    { n: 0.18, r: 1.35, a: 0.80, depth: 1.25, speed: 7.4, fg: true }
   ];
+
   let W = 0, H = 0, dpr = 1, stars = [];
-  let tmx = 0, tmy = 0, mx = 0, my = 0;      /* pointer, -0.5..0.5 */
-  let scrollShift = 0, tscroll = 0;
-  let raf = 0, last = 0, live = true;
+  let tmx = 0, tmy = 0, mx = 0, my = 0, tscroll = 0, scrollShift = 0;
+  let raf = 0, last = 0, live = true, revealed = false;
+
+  function sizeCanvas(cv) {
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
   function build() {
     const rect = hero.getBoundingClientRect();
     W = Math.max(320, Math.round(rect.width));
     H = Math.max(420, Math.round(rect.height));
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sizeCanvas(back); sizeCanvas(front);
 
-    /* cap the total so a mid-range phone stays smooth */
     const budget = W < 700 ? 190 : W < 1100 ? 300 : 430;
     stars = [];
-    LAYERS.forEach((L, li) => {
-      const count = Math.max(14, Math.round(budget * L.n));
+    LAYERS.forEach((L) => {
+      const count = Math.max(12, Math.round(budget * L.n));
       for (let i = 0; i < count; i++) {
         stars.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
+          x: Math.random() * W, y: Math.random() * H,
           r: L.r * (0.6 + Math.random() * 0.9),
           a: L.a * (0.55 + Math.random() * 0.45),
-          depth: L.depth,
-          speed: L.speed * (0.6 + Math.random() * 0.8),
-          layer: li
+          depth: L.depth, speed: L.speed * (0.6 + Math.random() * 0.8),
+          fg: L.fg
         });
       }
     });
   }
 
   function draw(dt) {
-    ctx.clearRect(0, 0, W, H);
+    bctx.clearRect(0, 0, W, H);
+    fctx.clearRect(0, 0, W, H);
     const drift = Math.min(dt, 50) / 1000;
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       s.y += s.speed * drift;
       if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
-      let x = s.x + mx * 46 * s.depth;
-      let y = s.y + my * 34 * s.depth + scrollShift * s.depth;
+      let x = s.x + mx * 54 * s.depth;
+      let y = s.y + my * 40 * s.depth + scrollShift * s.depth;
       if (x < -6) x += W + 12; else if (x > W + 6) x -= W + 12;
       if (y < -8) y += H + 16; else if (y > H + 8) y -= H + 16;
-      const a = s.a * (0.82 + 0.18 * Math.sin((s.x + s.y) * 0.01 + last * 0.0002));
-      ctx.globalAlpha = a;
-      ctx.fillStyle = s.layer === 2 ? '#dce8ff' : '#b9cdf0';
-      ctx.beginPath();
-      ctx.arc(x, y, s.r, 0, 6.2832);
-      ctx.fill();
+      const c = s.fg ? fctx : bctx;
+      c.globalAlpha = s.a * (0.84 + 0.16 * Math.sin((s.x + s.y) * 0.01 + last * 0.0002));
+      c.fillStyle = s.fg ? '#e8f1ff' : '#b9cdf0';
+      c.beginPath();
+      c.arc(x, y, s.r, 0, 6.2832);
+      c.fill();
     }
-    ctx.globalAlpha = 1;
+    bctx.globalAlpha = 1;
+    fctx.globalAlpha = 1;
   }
 
   function frame(ts) {
     if (!last) last = ts;
     const dt = ts - last;
     last = ts;
+    if (!revealed) { revealed = true; figure.parentNode.classList.add('in'); }
+
     mx += (tmx - mx) * 0.06;
     my += (tmy - my) * 0.06;
     scrollShift += (tscroll - scrollShift) * 0.08;
 
-    /* portrait and copy move at different rates: depth, not a slideshow */
+    const rx = (-my * 6).toFixed(2);
+    const ry = (mx * 9).toFixed(2);
     figure.style.transform =
-      'translate3d(' + (mx * -22).toFixed(2) + 'px,' + (my * -14 + scrollShift * 0.16).toFixed(2) + 'px,0)';
+      'translate3d(' + (mx * -22).toFixed(2) + 'px,' +
+      (my * -14 + scrollShift * 0.16).toFixed(2) + 'px,0) ' +
+      'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+
     copy.style.transform =
       'translate3d(' + (mx * 9).toFixed(2) + 'px,' + (my * 6 + scrollShift * 0.06).toFixed(2) + 'px,0)';
     if (neb) neb.style.transform = 'translate3d(' + (mx * -34).toFixed(2) + 'px,' + (my * -18).toFixed(2) + 'px,0)';
@@ -245,14 +262,8 @@
   build();
 
   if (reduceMotion) {
-    /* static, calm: one frame of stars, no loop */
-    ctx.clearRect(0, 0, W, H);
-    stars.forEach((s) => {
-      ctx.globalAlpha = s.a * 0.8;
-      ctx.fillStyle = '#b9cdf0';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
-    });
-    ctx.globalAlpha = 1;
+    if (figure.parentNode) figure.parentNode.classList.add('in');
+    draw(0);
   } else {
     if (matchMedia('(hover: hover)').matches) {
       addEventListener('pointermove', (ev) => {
@@ -264,7 +275,6 @@
       tscroll = -Math.min(scrollY, innerHeight * 1.2) * 0.22;
     }, { passive: true });
 
-    /* only burn frames while the hero is on screen */
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((es) => {
         es.forEach((e) => { live = e.isIntersecting; live ? startScene() : stopScene(); });
