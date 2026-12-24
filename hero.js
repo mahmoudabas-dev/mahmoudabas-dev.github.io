@@ -168,7 +168,7 @@
   ];
 
   let W = 0, H = 0, dpr = 1, stars = [];
-  let tmx = 0, tmy = 0, mx = 0, my = 0, tscroll = 0, scrollShift = 0;
+  let tmx = 0, tmy = 0, mx = 0, my = 0, rmx = 0, rmy = 0, tscroll = 0, scrollShift = 0;
   let raf = 0, last = 0, live = true, revealed = false;
 
   function sizeCanvas(cv) {
@@ -210,8 +210,13 @@
       const s = stars[i];
       s.y += s.speed * drift;
       if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
-      let x = s.x + mx * 54 * s.depth;
-      let y = s.y + my * 40 * s.depth + scrollShift * s.depth;
+      /* slow idle drift, scaled by depth so the far, mid and near star layers
+         each travel at their own rate - that relative motion is what sells the
+         depth. Two periods so it never repeats against the figure's own drift. */
+      const idx = Math.sin(last / 9000) * 5.5 + Math.sin(last / 23000) * 2.5;
+      const idy = Math.cos(last / 14000) * 3.0;
+      let x = s.x + (mx * 54 + idx) * s.depth;
+      let y = s.y + (my * 40 + idy) * s.depth + scrollShift * s.depth;
       if (x < -6) x += W + 12; else if (x > W + 6) x -= W + 12;
       if (y < -8) y += H + 16; else if (y > H + 8) y -= H + 16;
       const c = s.fg ? fctx : bctx;
@@ -231,12 +236,19 @@
     last = ts;
     if (!revealed) { revealed = true; figure.parentNode.classList.add('in'); }
 
-    mx += (tmx - mx) * 0.06;
-    my += (tmy - my) * 0.06;
-    scrollShift += (tscroll - scrollShift) * 0.08;
+    /* frame-rate independent easing: same feel at 60 and 120Hz. The tilt uses a
+       slower constant than the translation, so the rotation trails the cursor and
+       settles after it instead of snapping to it. */
+    const kMove = 1 - Math.pow(1 - 0.060, dt / 16.67);
+    const kTilt = 1 - Math.pow(1 - 0.038, dt / 16.67);
+    mx += (tmx - mx) * kMove;
+    my += (tmy - my) * kMove;
+    rmx += (tmx - rmx) * kTilt;
+    rmy += (tmy - rmy) * kTilt;
+    scrollShift += (tscroll - scrollShift) * (1 - Math.pow(1 - 0.08, dt / 16.67));
 
-    const rx = (-my * 6).toFixed(2);
-    const ry = (mx * 9).toFixed(2);
+    const rx = (-rmy * 6).toFixed(2);
+    const ry = (rmx * 9).toFixed(2);
     figure.style.transform =
       'translate3d(' + (mx * -22).toFixed(2) + 'px,' +
       (my * -14 + scrollShift * 0.16).toFixed(2) + 'px,0) ' +

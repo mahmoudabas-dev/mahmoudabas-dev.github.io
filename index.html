@@ -71,10 +71,21 @@
     <div class="fig-scene">
       <div class="hero-figure" id="heroFigure" aria-hidden="true">
         <span class="fig-glow"></span>
-        <picture>
-          <source media="(max-width:640px)" srcset="assets/portrait-cut-620.webp">
-          <img class="portrait" id="portrait" src="assets/portrait-cut.webp" srcset="assets/portrait-cut.webp 1000w, assets/portrait-cut-1240.webp 1240w" sizes="(max-width:1000px) 60vw, 22vw" alt="" width="1000" height="1744" fetchpriority="high">
-        </picture>
+        <!-- idle life: drift > breathe > slow drift. Each layer owns one transform
+             so they compose; the periods never line up, so it never reads as a loop. -->
+        <div class="fig-drift">
+          <div class="fig-breathe">
+            <div class="fig-media">
+              <!-- media slot: swap this <picture> for a <video class="portrait" autoplay muted
+                   loop playsinline poster="assets/portrait-cut.webp"> with the same class and the
+                   box, anchoring and depth treatment stay exactly as they are. -->
+              <picture>
+                <source media="(max-width:640px)" srcset="assets/portrait-cut-620.webp">
+                <img class="portrait" id="portrait" src="assets/portrait-cut.webp" srcset="assets/portrait-cut.webp 1000w, assets/portrait-cut-1240.webp 1240w" sizes="(max-width:1000px) 60vw, 22vw" alt="" width="1000" height="1172" fetchpriority="high">
+              </picture>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
