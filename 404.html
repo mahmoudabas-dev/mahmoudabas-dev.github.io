@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TED WEB</title>
+<meta name="robots" content="noindex">
+<script>
+  // Single-page portfolio at the root, plus a static app under /cook-with-me/.
+  // Anything else goes home instead of showing a GitHub Pages 404.
+  var p = location.pathname;
+  location.replace(p.indexOf('/cook-with-me/') === 0 ? '/cook-with-me/' : '/');
+</script>
+<style>html,body{margin:0;height:100%;background:#04070d;color:#8ea6c8;font:14px/1.5 system-ui,sans-serif;display:grid;place-items:center}</style>
+</head>
+<body><p>Taking you back to <a href="/" style="color:#5b9bff">the site</a>.</p></body>
+</html>

@@ -1,0 +1,1 @@
+import{t}from"./createLucideIcon-CWk1Drb4.js";var e=t(`Clock`,[[`circle`,{cx:`12`,cy:`12`,r:`10`,key:`1mglay`}],[`polyline`,{points:`12 6 12 12 16 14`,key:`68esgv`}]]);export{e as t};

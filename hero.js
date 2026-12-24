@@ -123,6 +123,11 @@
     if (certCount) certCount.textContent = String(CERTIFICATIONS.length).padStart(2, '0');
     certSection.hidden = false;
     certSection.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+  } else if (certSection) {
+    /* no real certificates yet: take the section out of the page entirely so
+       nothing can reach it (anchor, tab order, screen reader, find-in-page).
+       Add one entry to CERTIFICATIONS and it is rebuilt on the next load. */
+    certSection.remove();
   }
 
   /* ───────────── work tiles: image follows the cursor ───────────── */

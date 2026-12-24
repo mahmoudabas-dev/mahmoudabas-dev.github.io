@@ -33,6 +33,7 @@
   <nav class="nav">
     <a href="#work"><span data-l="en">Work</span><span data-l="ar">الشغل</span></a>
     <a href="#contact"><span data-l="en">Contact</span><span data-l="ar">تواصل</span></a>
+    <a class="nav-cta" href="#contact"><span data-l="en">Let's talk</span><span data-l="ar">كلّمني</span></a>
     <button class="lang" id="lang" type="button" aria-label="Switch language">عربي</button>
   </nav>
 </header>
@@ -63,8 +64,8 @@
         <span>React</span><span>Next.js</span><span>TypeScript</span><span>Node</span>
       </p>
       <div class="hero-cta">
-        <a class="btn btn-solid" href="#work"><span data-l="en">See the work</span><span data-l="ar">شوف الشغل</span></a>
-        <a class="btn btn-ghost" href="#contact"><span data-l="en">Get in touch</span><span data-l="ar">كلّمني</span></a>
+        <a class="btn btn-solid" href="#contact"><span data-l="en">Get in touch</span><span data-l="ar">كلّمني</span></a>
+        <a class="btn btn-ghost" href="#work"><span data-l="en">See the work</span><span data-l="ar">شوف الشغل</span></a>
       </div>
     </div>
 
@@ -144,17 +145,20 @@
         </span>
       </a>
 
-      <a class="tile reveal" href="https://github.com/mahmoudabas-dev/cook-with-me" target="_blank" rel="noopener" data-tilt>
-        <span class="tile-shot"><img src="assets/work/cook.jpg" alt="Cook With Me recipe app" loading="lazy" decoding="async" width="1440" height="900"></span>
-        <span class="tile-body">
-          <span class="tile-top">
-            <span class="tile-name">Cook With Me</span>
-            <span class="tag"><span data-l="en">Not deployed</span><span data-l="ar">مش منشور</span></span>
+      <div class="tile reveal" data-tilt>
+        <a class="tile-main" href="/cook-with-me/" aria-label="Cook With Me live demo">
+          <span class="tile-shot"><img src="assets/work/cook.jpg" alt="Cook With Me recipe app" loading="lazy" decoding="async" width="1440" height="900"></span>
+          <span class="tile-body">
+            <span class="tile-top">
+              <span class="tile-name">Cook With Me</span>
+              <span class="tag tag-live"><span data-l="en">Live demo</span><span data-l="ar">ديمو مباشر</span></span>
+            </span>
+            <span class="tile-desc"><span data-l="en">Recipe app in React, React Router and TypeScript: pantry matching, swaps, saved items.</span><span data-l="ar">تطبيق وصفات بـ React و React Router و TypeScript: مطابقة المكوّنات والبدائل والمحفوظات.</span></span>
+            <span class="tile-link"><span data-l="en">Open the demo</span><span data-l="ar">افتح الديمو</span> <span class="ar">↗</span></span>
           </span>
-          <span class="tile-desc"><span data-l="en">Recipe app built with React and Next.js. Code on GitHub.</span><span data-l="ar">تطبيق وصفات بـ React و Next.js. الكود على GitHub.</span></span>
-          <span class="tile-link"><span data-l="en">View code</span><span data-l="ar">شوف الكود</span> <span class="ar">↗</span></span>
-        </span>
-      </a>
+        </a>
+        <a class="tile-alt" href="https://github.com/mahmoudabas-dev/cook-with-me" target="_blank" rel="noopener"><span data-l="en">Code on GitHub</span><span data-l="ar">الكود على GitHub</span> <span class="ar">↗</span></a>
+      </div>
     </div>
   </div>
 </section>
@@ -166,7 +170,7 @@
   <div class="wrap">
     <div class="section-head reveal">
       <h2><span data-l="en">Certifications</span><span data-l="ar">شهادات</span></h2>
-      <span class="count" data-certs-count>00</span>
+      <span class="count" data-certs-count></span>
     </div>
     <ul class="cert-list" data-certs-list></ul>
   </div>
