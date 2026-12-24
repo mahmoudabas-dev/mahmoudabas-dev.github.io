@@ -1,0 +1,5 @@
+# TED WEB — everything is public.
+User-agent: *
+Allow: /
+
+Sitemap: https://mahmoudabas-dev.github.io/sitemap.xml

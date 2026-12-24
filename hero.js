@@ -1,19 +1,9 @@
 /* ============================================================
-   TED WEB — scene, parallax, reveals, language, certifications
+   TED WEB — scene, parallax, reveals, language, WhatsApp links
    English is the default; Arabic is the secondary language.
    ============================================================ */
 (() => {
   'use strict';
-
-  /* ───────────── certifications data hook ─────────────
-     Add a real certificate here and the section appears on the
-     live page with no other change. Leave it empty and the whole
-     section stays hidden.
-     Example:
-       { title: 'Meta Front-End Developer', issuer: 'Coursera', year: '2026',
-         url: 'https://coursera.org/verify/XXXX' },
-  */
-  const CERTIFICATIONS = [];
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -114,45 +104,6 @@
     setTimeout(() => { if (!fired) showAll(); }, 3000);
   } else {
     showAll();
-  }
-
-  /* ───────────── certifications render ───────────── */
-  const certSection = document.querySelector('[data-certs]');
-  const certList = document.querySelector('[data-certs-list]');
-  const certCount = document.querySelector('[data-certs-count]');
-  if (certSection && certList && CERTIFICATIONS.length) {
-    CERTIFICATIONS.forEach((c) => {
-      const li = document.createElement('li');
-      const title = document.createElement('span');
-      title.className = 'cert-title';
-      title.textContent = c.title || '';
-      li.appendChild(title);
-      const issuer = document.createElement('span');
-      issuer.className = 'cert-issuer';
-      issuer.textContent = c.issuer || '';
-      li.appendChild(issuer);
-      const year = document.createElement('span');
-      year.className = 'cert-year';
-      year.textContent = c.year || '';
-      li.appendChild(year);
-      if (c.url) {
-        const link = document.createElement('a');
-        link.href = c.url; link.target = '_blank'; link.rel = 'noopener';
-        link.setAttribute('aria-label', c.title || 'certificate');
-        link.appendChild(li);
-        certList.appendChild(link);
-      } else {
-        certList.appendChild(li);
-      }
-    });
-    if (certCount) certCount.textContent = String(CERTIFICATIONS.length).padStart(2, '0');
-    certSection.hidden = false;
-    certSection.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
-  } else if (certSection) {
-    /* no real certificates yet: take the section out of the page entirely so
-       nothing can reach it (anchor, tab order, screen reader, find-in-page).
-       Add one entry to CERTIFICATIONS and it is rebuilt on the next load. */
-    certSection.remove();
   }
 
   /* ───────────── work tiles: image follows the cursor ───────────── */

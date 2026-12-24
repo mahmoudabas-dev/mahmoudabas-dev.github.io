@@ -9,6 +9,7 @@
 <meta property="og:title" content="Mahmoud Ahmed — Web Developer">
 <meta property="og:description" content="Fast, clean websites for shops and small businesses, in Arabic and English.">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://mahmoudabas-dev.github.io/">
 <meta property="og:url" content="https://mahmoudabas-dev.github.io/">
 <link rel="icon" href="favicon-ta.png" type="image/png"><link rel="icon" href="assets/favicon-ta.ico" sizes="any">
 <link rel="icon" href="assets/logo-192-ta.png" type="image/png" sizes="192x192">
@@ -215,27 +216,16 @@
   </div>
 </section>
 
-<!-- ───────────────────────────── certifications ─────────────────────────────
-     Hidden until there is at least one real certificate. Add entries to
-     CERTIFICATIONS in hero.js — nothing else needs to change. -->
-<section class="certs" id="certifications" data-certs hidden>
-  <div class="wrap">
-    <div class="section-head reveal">
-      <h2><span data-l="en">Certifications</span><span data-l="ar">شهادات</span></h2>
-      <span class="count" data-certs-count></span>
-    </div>
-    <ul class="cert-list" data-certs-list></ul>
-  </div>
-</section>
-
 <!-- ───────────────────────────── contact ───────────────────────────── -->
 <section class="contact" id="contact">
   <div class="wrap">
-    <!-- free check: an offer, not a banner. Sits on the way to the contact card
-         and lands in the same WhatsApp conversation with the words already written. -->
+    <!-- free site check: an offer, not a banner. Sits on the way to the contact card
+         and lands in the same WhatsApp conversation with the words already written.
+         id="site-check" is the section's anchor; nothing else links to it. -->
+    <section class="site-check" id="site-check" aria-labelledby="site-check-title">
     <div class="check reveal">
       <div class="check-copy">
-        <p class="check-k"><span data-l="en">Free site check</span><span data-l="ar">فحص مجاني</span></p>
+        <p class="check-k" id="site-check-title"><span data-l="en">Free site check</span><span data-l="ar">فحص موقع مجاني</span></p>
         <p class="check-t">
           <span data-l="en">Already have a website? Send me the link and I will tell you three things worth fixing.</span>
           <span data-l="ar">عندك موقع؟ ابعتلي اللينك وأقولك ٣ حاجات تستاهل تتصلّح.</span>
@@ -245,6 +235,7 @@
         <span data-l="en">Send the link on WhatsApp</span><span data-l="ar">ابعت اللينك على واتساب</span> <span class="ar">↗</span>
       </a>
     </div>
+    </section>
 
     <div class="contact-card reveal">
       <div class="contact-head">
