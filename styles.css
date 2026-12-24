@@ -51,7 +51,8 @@ html[lang="ar"]{letter-spacing:0}
 }
 .top.scrolled{background:rgba(4,7,13,.78);backdrop-filter:blur(14px) saturate(140%);border-block-end-color:var(--line)}
 .brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:15px;letter-spacing:.2em;color:var(--ink)}
-.brand-mark{width:26px;height:26px;border-radius:50%;border:1px solid rgba(130,175,255,.35);object-fit:cover;flex:0 0 auto}
+.brand-mark{width:auto;height:26px;flex:0 0 auto;filter:drop-shadow(0 4px 14px rgba(30,90,200,.45))}
+@media (max-width:520px){.brand-mark{height:23px}}
 .brand span{color:var(--accent)}
 .nav{display:flex;align-items:center;gap:clamp(16px,2.4vw,34px)}
 .nav a{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);transition:color .3s var(--ease)}
